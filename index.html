@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRANKLY SYSTEM</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --ink: #0D0D0D;
+    --paper: #F7F5F0;
+    --accent: #E8450A;
+    --muted: #888680;
+    --border: #D9D6CE;
+    --step-bg: #FFFDF9;
+    --complete: #1A6B3C;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 20px 32px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 100;
+  }
+
+  .wordmark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+
+  .wordmark span {
+    color: var(--accent);
+  }
+
+  .tagline {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .header-rule {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* MAIN LAYOUT */
+  .shell {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 61px);
+  }
+
+  /* SIDEBAR */
+  aside {
+    border-right: 1.5px solid var(--border);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .step-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+  }
+
+  .step-nav:hover { background: rgba(13,13,13,0.05); }
+  .step-nav.active { background: var(--ink); color: #fff; }
+  .step-nav.active .step-num { color: var(--accent); }
+  .step-nav.active .step-title { color: #fff; }
+  .step-nav.done .step-num { color: var(--complete); }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    width: 24px;
+    flex-shrink: 0;
+  }
+
+  .step-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .step-nav.active .step-title { color: #fff; }
+
+  .done-check {
+    margin-left: auto;
+    color: var(--complete);
+    font-size: 13px;
+    display: none;
+  }
+
+  .step-nav.done .done-check { display: block; }
+
+  .output-rule {
+    margin-top: auto;
+    padding: 14px;
+    background: var(--ink);
+    border-radius: 8px;
+    color: #fff;
+  }
+
+  .output-rule p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .output-rule strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* MAIN CONTENT */
+  main {
+    padding: 40px 48px;
+    max-width: 780px;
+  }
+
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .step-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    padding: 3px 9px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .step-heading {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .step-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  /* INPUTS */
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--step-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--ink);
+  }
+
+  textarea { min-height: 120px; }
+
+  /* QUADRANT GRID (Step 2) */
+  .quad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .quad-cell label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  /* TRANSFORM CARDS (Step 3) */
+  .transform-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .transform-card {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .transform-card:hover { border-color: var(--ink); }
+  .transform-card.selected { border-color: var(--accent); background: #FFF5F0; }
+
+  .transform-card input[type="radio"] { display: none; }
+
+  .tc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .tc-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* USE CHIPS (Step 5) */
+  .use-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .chip {
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .chip.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    padding: 11px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+  }
+
+  .btn-generate {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+  }
+
+  /* AI OUTPUT */
+  .ai-output-box {
+    background: var(--step-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-top: 20px;
+    position: relative;
+  }
+
+  .ai-output-box .ai-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .ai-output-text {
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    color: var(--ink);
+  }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: dot-pulse 1.2s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot-pulse {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* OUTPUT PANEL (final) */
+  .output-panel {
+    background: var(--ink);
+    border-radius: 12px;
+    padding: 32px;
+    color: #fff;
+    margin-top: 10px;
+  }
+
+  .output-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 8px;
+  }
+
+  .output-section-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 24px;
+    white-space: pre-wrap;
+  }
+
+  .distill-line {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.4;
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+    margin-bottom: 28px;
+  }
+
+  .copy-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { display: none; }
+    main { padding: 24px 20px; }
+    .transform-grid { grid-template-columns: 1fr 1fr; }
+    .quad-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">FRANKLY<span>.</span></div>
+  <div class="tagline">Thinking → Output Framework</div>
+  <div class="header-rule">v1.0</div>
+</header>
+
+<div class="shell">
+  <aside>
+    <div class="sidebar-label">Steps</div>
+
+    <button class="step-nav active" onclick="goTo(0)">
+      <span class="step-num">INPUT</span>
+      <span class="step-title">Raw Thought</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <button class="step-nav" onclick="goTo(1)">
+      <span class="step-num">01</span>
+      <span class="step-title">Define</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <button class="step-nav" onclick="goTo(2)">
+      <span class="step-num">02</span>
+      <span class="step-title">Structure</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <button class="step-nav" onclick="goTo(3)">
+      <span class="step-num">03</span>
+      <span class="step-title">Transform</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <button class="step-nav" onclick="goTo(4)">
+      <span class="step-num">04</span>
+      <span class="step-title">Distill</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <button class="step-nav" onclick="goTo(5)">
+      <span class="step-num">05</span>
+      <span class="step-title">Use</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <button class="step-nav" onclick="goTo(6)">
+      <span class="step-num">OUT</span>
+      <span class="step-title">Output</span>
+      <span class="done-check">✓</span>
+    </button>
+
+    <div class="output-rule">
+      <p><strong>Output Rule:</strong><br>If it is not usable externally, it is not finished.</p>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- STEP 0: INPUT -->
+    <div class="step-panel active" id="panel-0">
+      <div class="step-header">
+        <div class="step-badge">Input</div>
+        <h1 class="step-heading">Raw Thought</h1>
+      </div>
+      <p class="step-sub">Drop in an observation, experience, or idea — unpolished. This is the material. Don't edit yourself.</p>
+      <textarea id="input-raw" placeholder="e.g. Most people never get callbacks not because of their CV, but because they don't understand what 'relevance' means to the person reading it..." rows="6"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextStep(0)">Define the Core Question →</button>
+      </div>
+    </div>
+
+    <!-- STEP 1: DEFINE -->
+    <div class="step-panel" id="panel-1">
+      <div class="progress-bar"><div class="progress-fill" style="width:16%"></div></div>
+      <div class="step-header">
+        <div class="step-badge">Step 01</div>
+        <h1 class="step-heading">Define</h1>
+      </div>
+      <p class="step-sub">Strip everything back. What is the real question buried in that thought?</p>
+      <label style="font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:8px">Core Question</label>
+      <input type="text" id="input-question" placeholder="e.g. Why do smart people fail to communicate value to the people who matter most?" />
+
+      <div class="ai-output-box" id="ai-define-box" style="display:none">
+        <div class="ai-label">AI — Sharpening your question</div>
+        <div class="ai-output-text" id="ai-define-text"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="aiAssist('define')" id="btn-ai-define">✦ Sharpen with AI</button>
+        <button class="btn btn-primary" onclick="nextStep(1)">Structure It →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: STRUCTURE -->
+    <div class="step-panel" id="panel-2">
+      <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+      <div class="step-header">
+        <div class="step-badge">Step 02</div>
+        <h1 class="step-heading">Structure</h1>
+      </div>
+      <p class="step-sub">Break the idea into its four load-bearing parts. You don't need all of them — but naming each forces clarity.</p>
+
+      <div class="quad-grid">
+        <div class="quad-cell">
+          <label>Principle</label>
+          <textarea id="input-principle" placeholder="The rule that holds true..." rows="4"></textarea>
+        </div>
+        <div class="quad-cell">
+          <label>Mechanism</label>
+          <textarea id="input-mechanism" placeholder="Why / how it works..." rows="4"></textarea>
+        </div>
+        <div class="quad-cell">
+          <label>Example</label>
+          <textarea id="input-example" placeholder="A concrete instance..." rows="4"></textarea>
+        </div>
+        <div class="quad-cell">
+          <label>Misunderstanding</label>
+          <textarea id="input-misunderstanding" placeholder="What people get wrong..." rows="4"></textarea>
+        </div>
+      </div>
+
+      <div class="ai-output-box" id="ai-structure-box" style="display:none">
+        <div class="ai-label">AI — Filling structural gaps</div>
+        <div class="ai-output-text" id="ai-structure-text"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="aiAssist('structure')" id="btn-ai-structure">✦ Fill gaps with AI</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Choose Transform →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: TRANSFORM -->
+    <div class="step-panel" id="panel-3">
+      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+      <div class="step-header">
+        <div class="step-badge">Step 03</div>
+        <h1 class="step-heading">Transform</h1>
+      </div>
+      <p class="step-sub">Pick ONE output format. This is the vessel the idea ships in.</p>
+
+      <div class="transform-grid">
+        <label class="transform-card" id="tc-framework">
+          <input type="radio" name="transform" value="framework">
+          <div class="tc-label">Format</div>
+          <div class="tc-name">Framework</div>
+        </label>
+        <label class="transform-card" id="tc-post">
+          <input type="radio" name="transform" value="post">
+          <div class="tc-label">Format</div>
+          <div class="tc-name">Post</div>
+        </label>
+        <label class="transform-card" id="tc-legal">
+          <input type="radio" name="transform" value="legal">
+          <div class="tc-label">Format</div>
+          <div class="tc-name">Legal Breakdown</div>
+        </label>
+        <label class="transform-card" id="tc-identity">
+          <input type="radio" name="transform" value="identity">
+          <div class="tc-label">Format</div>
+          <div class="tc-name">Identity Insight</div>
+        </label>
+        <label class="transform-card" id="tc-tool">
+          <input type="radio" name="transform" value="tool">
+          <div class="tc-label">Format</div>
+          <div class="tc-name">Tool / Template</div>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextStep(3)">Distill →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: DISTILL -->
+    <div class="step-panel" id="panel-4">
+      <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+      <div class="step-header">
+        <div class="step-badge">Step 04</div>
+        <h1 class="step-heading">Distill</h1>
+      </div>
+      <p class="step-sub">One sentence. The whole idea, compressed until it cuts. This is the headline, the thesis, the thing you'd say in an elevator.</p>
+
+      <input type="text" id="input-distill" placeholder="e.g. Value is only relevant when it's legible to the person who can act on it." />
+
+      <div class="ai-output-box" id="ai-distill-box" style="display:none">
+        <div class="ai-label">AI — Suggesting a distilled line</div>
+        <div class="ai-output-text" id="ai-distill-text"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="aiAssist('distill')" id="btn-ai-distill">✦ Distill with AI</button>
+        <button class="btn btn-primary" onclick="nextStep(4)">Set the Use →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: USE -->
+    <div class="step-panel" id="panel-5">
+      <div class="progress-bar"><div class="progress-fill" style="width:83%"></div></div>
+      <div class="step-header">
+        <div class="step-badge">Step 05</div>
+        <h1 class="step-heading">Use</h1>
+      </div>
+      <p class="step-sub">Where does this idea apply externally? Select all that fit.</p>
+
+      <div class="use-chips">
+        <button class="chip" onclick="toggleChip(this)" data-use="Law">⚖️ Law</button>
+        <button class="chip" onclick="toggleChip(this)" data-use="Networking">🤝 Networking</button>
+        <button class="chip" onclick="toggleChip(this)" data-use="Identity">🪞 Identity</button>
+        <button class="chip" onclick="toggleChip(this)" data-use="Communication">💬 Communication</button>
+        <button class="chip" onclick="toggleChip(this)" data-use="Strategy">♟ Strategy</button>
+      </div>
+
+      <label style="font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:8px">Specific application note (optional)</label>
+      <textarea id="input-use-note" placeholder="e.g. Use this in cold email intros — frame value around what the reader needs, not what you've done..." rows="3"></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-generate" onclick="generateOutput()">✦ Generate Output</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: OUTPUT -->
+    <div class="step-panel" id="panel-6">
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="step-header">
+        <div class="step-badge">Output</div>
+        <h1 class="step-heading">Ready to Use</h1>
+      </div>
+      <p class="step-sub">Your thought, processed. Externally deployable.</p>
+
+      <div id="final-output-area">
+        <div class="ai-output-box">
+          <div class="ai-label">Generating…</div>
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-ghost" onclick="goTo(0)">← Start Over</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let currentStep = 0;
+  const totalSteps = 7;
+  const selectedChips = new Set();
+
+  const navBtns = document.querySelectorAll('.step-nav');
+  const panels = document.querySelectorAll('.step-panel');
+
+  function goTo(step) {
+    currentStep = step;
+    panels.forEach((p, i) => p.classList.toggle('active', i === step));
+    navBtns.forEach((b, i) => b.classList.toggle('active', i === step));
+  }
+
+  function nextStep(from) {
+    markDone(from);
+    goTo(from + 1);
+  }
+
+  function markDone(step) {
+    navBtns[step].classList.add('done');
+  }
+
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+    const use = el.dataset.use;
+    if (selectedChips.has(use)) selectedChips.delete(use);
+    else selectedChips.add(use);
+  }
+
+  document.querySelectorAll('.transform-card input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.transform-card').forEach(c => c.classList.remove('selected'));
+      radio.closest('.transform-card').classList.add('selected');
+    });
+  });
+
+  function getTransform() {
+    const r = document.querySelector('input[name="transform"]:checked');
+    return r ? r.value : 'post';
+  }
+
+  function getAll() {
+    return {
+      raw: document.getElementById('input-raw').value,
+      question: document.getElementById('input-question').value,
+      principle: document.getElementById('input-principle').value,
+      mechanism: document.getElementById('input-mechanism').value,
+      example: document.getElementById('input-example').value,
+      misunderstanding: document.getElementById('input-misunderstanding').value,
+      transform: getTransform(),
+      distill: document.getElementById('input-distill').value,
+      uses: [...selectedChips],
+      useNote: document.getElementById('input-use-note').value
+    };
+  }
+
+  async function callClaude(prompt) {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    return data.content.map(b => b.text || "").join("").trim();
+  }
+
+  async function aiAssist(type) {
+    const d = getAll();
+    let prompt = "", boxId = "", textId = "";
+
+    if (type === 'define') {
+      boxId = 'ai-define-box'; textId = 'ai-define-text';
+      prompt = `A person has this raw thought: "${d.raw}"\n\nThey're trying to define the core question. Their current attempt: "${d.question}"\n\nHelp them sharpen it into a single precise, high-stakes question. Make it feel like it matters. Return ONLY the sharpened question — no preamble.`;
+    } else if (type === 'structure') {
+      boxId = 'ai-structure-box'; textId = 'ai-structure-text';
+      prompt = `Raw thought: "${d.raw}"\nCore question: "${d.question}"\n\nStructure this idea by filling in ALL FOUR of these elements:\nPRINCIPLE: [the rule that holds true]\nMECHANISM: [why/how it works]\nEXAMPLE: [a specific concrete instance]\nMISUNDERSTANDING: [what most people get wrong]\n\nReturn ONLY these four labeled lines — sharp, specific, no padding.`;
+    } else if (type === 'distill') {
+      boxId = 'ai-distill-box'; textId = 'ai-distill-text';
+      prompt = `Raw thought: "${d.raw}"\nQuestion: "${d.question}"\nPrinciple: "${d.principle}"\nMechanism: "${d.mechanism}"\nExample: "${d.example}"\nMisunderstanding: "${d.misunderstanding}"\n\nDistill all of this into ONE sentence — the sharpest possible articulation of the core insight. It should feel quotable. Return ONLY that sentence.`;
+    }
+
+    document.getElementById(boxId).style.display = 'block';
+    document.getElementById(textId).innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+    const result = await callClaude(prompt);
+    document.getElementById(textId).textContent = result;
+  }
+
+  async function generateOutput() {
+    nextStep(5);
+    const d = getAll();
+
+    const transformLabels = {
+      framework: "a named, reusable framework (give it a name, define its components, make it teachable)",
+      post: "a punchy LinkedIn/social post (hook, insight, takeaway — no fluff)",
+      legal: "a structured legal breakdown (issue, rule, application, conclusion — IRAC format)",
+      identity: "an identity insight (who you are, what it means for how you operate, what it changes)",
+      tool: "a practical tool or fill-in-the-blank template others can use immediately"
+    };
+
+    const formatInstruction = transformLabels[d.transform] || "a clear, usable output";
+
+    const prompt = `You are the FRANKLY SYSTEM — a thinking-to-output engine that converts raw ideas into externally usable content.
+
+Here is the full processed thought:
+
+RAW THOUGHT: ${d.raw}
+CORE QUESTION: ${d.question}
+PRINCIPLE: ${d.principle}
+MECHANISM: ${d.mechanism}
+EXAMPLE: ${d.example}
+MISUNDERSTANDING: ${d.misunderstanding}
+ONE-SENTENCE DISTILLATION: ${d.distill}
+DOMAINS OF USE: ${d.uses.join(', ')}
+APPLICATION NOTE: ${d.useNote}
+
+Transform this into: ${formatInstruction}
+
+OUTPUT RULE: If it is not usable externally, it is not finished.
+
+Be sharp, specific, and confident. No padding, no hedging. Format the output with clear sections. Make it feel authored, not generated.`;
+
+    const outputArea = document.getElementById('final-output-area');
+    outputArea.innerHTML = `<div class="ai-output-box"><div class="ai-label">Generating…</div><div class="loading-dots"><span></span><span></span><span></span></div></div>`;
+
+    const result = await callClaude(prompt);
+
+    outputArea.innerHTML = `
+      <div class="output-panel">
+        <div class="output-section-label">One-Sentence Distillation</div>
+        <div class="distill-line">${escapeHtml(d.distill || 'See output below')}</div>
+        <div class="output-section-label">Output — ${escapeHtml(d.transform.toUpperCase())}</div>
+        <div class="output-section-text">${escapeHtml(result)}</div>
+        <div class="output-section-label">Domains</div>
+        <div class="output-section-text">${escapeHtml(d.uses.join(' · ') || '—')}</div>
+        <button class="copy-btn" onclick="copyOutput(this, \`${escapeHtml(result).replace(/`/g,'\\`')}\`)">Copy Output</button>
+      </div>
+    `;
+  }
+
+  function copyOutput(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = 'Copy Output', 2000);
+    });
+  }
+
+  function escapeHtml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
